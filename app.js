@@ -23,6 +23,7 @@ let isRunning = false;
 let abortController = null;
 let lastResult = null;
 let totalBytes = 0; // rough global tally for display
+let testStart = 0;
 
 // Gauge setup
 function speedToFraction(mbps){
@@ -271,7 +272,7 @@ async function runTest(){
     const dlRes = await measureDownload(signal, (mbps, bytes, sec)=>{
       setGauge(mbps, "Downloading…");
       els.dlValue.textContent = fmt(mbps, mbps>=100?0:1);
-      setProgress(18 + (sec/10)*40); // estimate up to ~58%
+      setProgress(18 + Math.min(sec / TEST_CONFIG.dlDuration, 1) * 40); // up to ~58%
     });
     if(signal.aborted) throw new DOMException("Aborted","AbortError");
     els.dlValue.textContent = fmt(dlRes.mbps, dlRes.mbps>=100?0:1);
@@ -288,7 +289,7 @@ async function runTest(){
     const ulRes = await measureUpload(signal, (mbps, bytes, sec)=>{
       setGauge(mbps, "Uploading…");
       els.ulValue.textContent = fmt(mbps, mbps>=100?0:1);
-      setProgress(62 + (sec/10)*30);
+      setProgress(62 + Math.min(sec / TEST_CONFIG.ulDuration, 1) * 30);
     });
     if(signal.aborted) throw new DOMException("Aborted","AbortError");
     els.ulValue.textContent = fmt(ulRes.mbps, ulRes.mbps>=100?0:1);
@@ -350,6 +351,42 @@ async function runTest(){
 
 els.startBtn.addEventListener("click", runTest);
 els.cancelBtn.addEventListener("click", ()=>{ if(abortController) abortController.abort(); });
+
+function resultText(){
+  if(!lastResult) return "";
+  const { dl, ul, ping, jitter } = lastResult;
+  return `Pulse Speed Test: ${fmt(dl, dl>=100?0:1)} Mbps down / ${fmt(ul, ul>=100?0:1)} Mbps up / ${fmt(ping,0)} ms ping (jitter ${fmt(jitter,1)} ms)`;
+}
+if(els.copyBtn) els.copyBtn.addEventListener("click", async ()=>{
+  if(!lastResult) return;
+  try{
+    await navigator.clipboard.writeText(resultText());
+    els.copyFeedback.textContent = "Results copied to clipboard.";
+  }catch{
+    // Fallback for non-secure contexts / denied clipboard access
+    const ta = document.createElement("textarea");
+    ta.value = resultText();
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); els.copyFeedback.textContent = "Results copied to clipboard."; }
+    catch{ els.copyFeedback.textContent = "Copy failed — select the numbers manually."; }
+    ta.remove();
+  }
+  setTimeout(()=>{ els.copyFeedback.textContent = ""; }, 3000);
+});
+if(els.shareBtn) els.shareBtn.addEventListener("click", async ()=>{
+  if(!lastResult) return;
+  const text = resultText();
+  if(navigator.share){
+    try{ await navigator.share({ title: "Pulse Speed Test", text }); }catch{}
+  }else if(navigator.clipboard){
+    try{ await navigator.clipboard.writeText(text); els.copyFeedback.textContent = "Results copied — paste anywhere to share."; }
+    catch{ els.copyFeedback.textContent = text; }
+    setTimeout(()=>{ els.copyFeedback.textContent = ""; }, 3000);
+  }else{
+    els.copyFeedback.textContent = text;
+  }
+});
 els.clearHistoryBtn.addEventListener("click", ()=>{ localStorage.removeItem(HISTORY_KEY); renderHistory([]); });
 els.aboutBtn.addEventListener("click", ()=> els.aboutDialog.showModal());
 els.closeDialogBtn.addEventListener("click", ()=> els.aboutDialog.close());
