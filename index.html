@@ -1,853 +1,201 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>🚀 Network Speed Test - Enhanced</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <style>
-    :root {
-      --bg-primary: #f5f5f5;
-      --text-primary: #333;
-      --accent: #007bff;
-      --border: #e0e0e0;
-      --shadow: 0 4px 6px rgba(0,0,0,0.1);
-      --transition: 0.3s ease;
-    }
-
-    .dark-mode {
-      --bg-primary: #121212;
-      --text-primary: #f5f5f5;
-      --accent: #6c63ff;
-      --border: #333;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .header {
-      text-align: center;
-      padding: 20px 0;
-      border-bottom: 2px solid var(--border);
-      margin-bottom: 30px;
-    }
-
-    .header h1 {
-      font-size: 2.5rem;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .header p {
-      font-size: 1.1rem;
-      color: #666;
-    }
-
-    .test-container {
-      background: white;
-      border-radius: 12px;
-      padding: 30px;
-      box-shadow: var(--shadow);
-      margin-bottom: 30px;
-    }
-
-    .test-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .test-header h2 {
-      font-size: 1.8rem;
-      color: var(--text-primary);
-    }
-
-    .test-controls {
-      display: flex;
-      gap: 15px;
-      align-items: center;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all var(--transition);
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: #0056b3;
-    }
-
-    .btn-secondary {
-      background-color: #f5f5f5;
-      color: #333;
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background-color: #e0e0e0;
-    }
-
-    .test-results {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-    }
-
-    .result-card {
-      background: #f9f9f9;
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    }
-
-    .result-card h3 {
-      font-size: 1.3rem;
-      margin-bottom: 10px;
-      color: var(--text-primary);
-    }
-
-    .result-value {
-      font-size: 2rem;
-      font-weight: bold;
-      color: var(--accent);
-    }
-
-    .result-unit {
-      font-size: 0.9rem;
-      color: #666;
-    }
-
-    .gauge-container {
-      width: 100%;
-      height: 150px;
-      position: relative;
-      margin: 20px 0;
-    }
-
-    .gauge {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      border-radius: 10px;
-      background: #e0e0e0;
-      overflow: hidden;
-    }
-
-    .gauge-value {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--text-primary);
-    }
-
-    .gauge-bar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border-radius: 10px;
-      background: linear-gradient(to right, #007bff, #0056b3);
-      transform-origin: left;
-      transition: transform var(--transition);
-    }
-
-    .gauge-label {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      transform: translate(0, -50%);
-      font-size: 0.8rem;
-      color: #666;
-    }
-
-    .gauge-label-right {
-      right: 0;
-    }
-
-    .verdict {
-      margin-top: 15px;
-      padding: 10px;
-      border-radius: 6px;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    .verdict-good {
-      background-color: #d4edda;
-      color: #155724;
-    }
-
-    .verdict-ok {
-      background-color: #fff3cd;
-      color: #856404;
-    }
-
-    .verdict-poor {
-      background-color: #f8d7da;
-      color: #721c24;
-    }
-
-    .verdict-very-poor {
-      background-color: #e9c4c5;
-      color: #583e3e;
-    }
-
-    .test-history {
-      margin-top: 30px;
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .history-header h2 {
-      font-size: 1.8rem;
-    }
-
-    .history-controls {
-      display: flex;
-      gap: 10px;
-    }
-
-    .history-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-
-    .history-table th,
-    .history-table td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .history-table th {
-      background-color: #f0f0f0;
-      font-weight: 600;
-    }
-
-    .history-table tr:hover {
-      background-color: #f9f9f9;
-    }
-
-    .chart-container {
-      width: 100%;
-      height: 300px;
-      margin-top: 20px;
-    }
-
-    .tip-of-the-day {
-      background: #f0f0f0;
-      padding: 15px;
-      border-radius: 8px;
-      margin: 20px 0;
-      font-style: italic;
-      color: #666;
-    }
-
-    .settings-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.5);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .settings-modal.active {
-      display: flex;
-    }
-
-    .settings-content {
-      background: white;
-      border-radius: 10px;
-      padding: 20px;
-      width: 400px;
-      max-width: 90%;
-    }
-
-    .settings-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-
-    .settings-form label {
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
-
-    .settings-form input,
-    .settings-form select {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-
-    .settings-form button {
-      background-color: var(--accent);
-      color: white;
-      padding: 10px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 15px;
-    }
-
-    .settings-form button:hover {
-      background-color: #0056b3;
-    }
-
-    .dark-mode-toggle {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .dark-mode-toggle i {
-      color: var(--text-primary);
-    }
-
-    .dark-mode-toggle.active i {
-      color: var(--accent);
-    }
-
-    .loading-skeleton {
-      width: 100%;
-      height: 20px;
-      background: #e0e0e0;
-      border-radius: 4px;
-      margin: 10px 0;
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0% { background: #e0e0e0; }
-      50% { background: #f0f0f0; }
-      100% { background: #e0e0e0; }
-    }
-
-    .export-btn {
-      background-color: #28a745;
-      color: white;
-      padding: 10px 15px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .export-btn:hover {
-      background-color: #218838;
-    }
-
-    .reset-btn {
-      background-color: #dc3545;
-      color: white;
-      padding: 10px 15px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .reset-btn:hover {
-      background-color: #c82333;
-    }
-
-    .share-btn {
-      background-color: #007bff;
-      color: white;
-      padding: 10px 15px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .share-btn:hover {
-      background-color: #0056b3;
-    }
-
-    .network-health-score {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 20px;
-    }
-
-    .health-score {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--accent);
-    }
-
-    .health-score-label {
-      font-size: 0.9rem;
-      color: #666;
-    }
-
-    .health-score-bar {
-      width: 100%;
-      height: 10px;
-      background: #e0e0e0;
-      border-radius: 5px;
-      margin-top: 5px;
-    }
-
-    .health-score-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 5px;
-      transition: width var(--transition);
-    }
-
-    .log-container {
-      margin-top: 20px;
-      padding: 15px;
-      background: #f9f9f9;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: #666;
-    }
-
-    .log-entry {
-      margin-bottom: 5px;
-    }
-
-    .log-entry strong {
-      color: var(--accent);
-    }
-
-    .log-entry em {
-      color: #666;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .test-results {
-        grid-template-columns: 1fr;
-      }
-
-      .test-header h2 {
-        font-size: 1.5rem;
-      }
-
-      .container {
-        padding: 10px;
-      }
-
-      .header h1 {
-        font-size: 2rem;
-      }
-
-      .history-table {
-        font-size: 0.9rem;
-      }
-    }
-
-    /* Dark Mode */
-    .dark-mode-toggle {
-      background: #333;
-      border: 1px solid #444;
-      color: white;
-    }
-
-    .dark-mode-toggle.active i {
-      color: #6c63ff;
-    }
-
-    .test-container {
-      background: #222;
-      color: #f5f5f5;
-    }
-
-    .result-card {
-      background: #333;
-      color: #f5f5f5;
-    }
-
-    .result-value {
-      color: #6c63ff;
-    }
-
-    .verdict-good {
-      background-color: #16a085;
-      color: white;
-    }
-
-    .verdict-ok {
-      background-color: #f39c12;
-      color: white;
-    }
-
-    .verdict-poor {
-      background-color: #e74c3c;
-      color: white;
-    }
-
-    .verdict-very-poor {
-      background-color: #c0392b;
-      color: white;
-    }
-
-    .gauge {
-      background: #333;
-    }
-
-    .gauge-bar {
-      background: linear-gradient(to right, #6c63ff, #4a46ff);
-    }
-
-    .gauge-value {
-      color: #f5f5f5;
-    }
-
-    .gauge-label {
-      color: #999;
-    }
-
-    .history-table th,
-    .history-table td {
-      color: #f5f5f5;
-    }
-
-    .history-table th {
-      background-color: #444;
-    }
-
-    .history-table tr:hover {
-      background-color: #444;
-    }
-
-    .export-btn,
-    .reset-btn,
-    .share-btn {
-      background: #6c63ff;
-      color: white;
-    }
-
-    .export-btn:hover,
-    .reset-btn:hover,
-    .share-btn:hover {
-      background: #4a46ff;
-    }
-
-    .health-score {
-      color: #6c63ff;
-    }
-
-    .health-score-bar {
-      background: #333;
-    }
-
-    .health-score-fill {
-      background: #6c63ff;
-    }
-
-    .log-container {
-      background: #333;
-      color: #f5f5f5;
-    }
-
-    .log-entry {
-      color: #999;
-    }
-
-    .log-entry strong {
-      color: #6c63ff;
-    }
-
-    .log-entry em {
-      color: #999;
-    }
-
-    .tip-of-the-day {
-      background: #333;
-      color: #f5f5f5;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Auto-deploy: Netlify builds this site from GitHub on every push to main. -->
+<title>Pulse — Internet Speed Test Suite</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%230f766e'/><path d='M28 58 L44 58 L50 36 L58 66 L64 58 L74 58' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>🚀 Network Speed Test - Enhanced</h1>
-      <p>Measure your internet speed with precision and style</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="42" fill="#0F766E"/><path d="M24 58 L42 58 L49 34 L58 68 L65 58 L76 58" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">Pulse</div>
+      <div class="brand-sub">Internet Speed Test Suite</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="server-pill" id="serverPill"><span class="dot dot-idle"></span> Cloudflare Edge</span>
+    <button class="btn-ghost" id="settingsBtn" type="button">Settings</button>
+    <button class="btn-ghost" id="aboutBtn" type="button">How it works</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Hero / Gauge -->
+  <section class="hero panel">
+    <div class="hero-top">
+      <div>
+        <h1>How fast is your connection?</h1>
+        <p class="hero-desc">Real download, upload, and latency measured against Cloudflare's global edge. No install, no account.</p>
+      </div>
+      <div class="phase" id="phaseLabel">Ready</div>
     </div>
 
-    <div class="dark-mode-toggle" id="darkModeToggle">
-      <i class="fas fa-moon"></i>
-    </div>
-
-    <div class="test-container">
-      <div class="test-header">
-        <h2>Speed Test</h2>
-        <div class="test-controls">
-          <button class="btn btn-secondary" id="resetBtn">Reset</button>
-          <button class="btn btn-primary" id="testBtn">Start Test</button>
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <svg class="gauge-svg" viewBox="0 0 320 190" aria-hidden="true">
+          <!-- track -->
+          <path d="M 30 165 A 135 135 0 0 1 290 165" fill="none" stroke="#E6EDEB" stroke-width="14" stroke-linecap="round"/>
+          <!-- ticks -->
+          <g id="ticks"></g>
+          <!-- progress -->
+          <path id="gaugeArc" d="M 30 165 A 135 135 0 0 1 290 165" fill="none" stroke="#0F766E" stroke-width="14" stroke-linecap="round" stroke-dasharray="424" stroke-dashoffset="424"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-value" id="gaugeValue">0.0</div>
+          <div class="gauge-unit">Mbps</div>
+          <div class="gauge-label" id="gaugeLabel">Press Start Test</div>
         </div>
+        <div class="gauge-scale"><span>0</span><span>10</span><span>50</span><span>100</span><span>500</span><span>1000+</span></div>
       </div>
 
-      <div class="test-results">
-        <div class="result-card">
-          <h3>Download Speed</h3>
-          <div class="result-value" id="downloadSpeed">0 Mbps</div>
-          <div class="result-unit">Mbps</div>
-          <div class="verdict" id="downloadVerdict">-</div>
-        </div>
-
-        <div class="result-card">
-          <h3>Upload Speed</h3>
-          <div class="result-value" id="uploadSpeed">0 Mbps</div>
-          <div class="result-unit">Mbps</div>
-          <div class="verdict" id="uploadVerdict">-</div>
-        </div>
-
-        <div class="result-card">
-          <h3>Ping</h3>
-          <div class="result-value" id="ping">0 ms</div>
-          <div class="result-unit">ms</div>
-          <div class="verdict" id="pingVerdict">-</div>
-        </div>
-
-        <div class="result-card">
-          <h3>Network Health Score</h3>
-          <div class="network-health-score">
-            <div class="health-score" id="healthScore">0%</div>
-            <div class="health-score-label">Overall Network Health</div>
-            <div class="health-score-bar">
-              <div class="health-score-fill" id="healthScoreFill" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="gauge-container">
-        <div class="gauge" id="downloadGauge">
-          <div class="gauge-value" id="downloadGaugeValue">0 Mbps</div>
-          <div class="gauge-bar" id="downloadGaugeBar"></div>
-          <div class="gauge-label">0 Mbps</div>
-          <div class="gauge-label-right">100 Mbps</div>
-        </div>
-      </div>
-
-      <div class="gauge-container">
-        <div class="gauge" id="uploadGauge">
-          <div class="gauge-value" id="uploadGaugeValue">0 Mbps</div>
-          <div class="gauge-bar" id="uploadGaugeBar"></div>
-          <div class="gauge-label">0 Mbps</div>
-          <div class="gauge-label-right">100 Mbps</div>
-        </div>
-      </div>
-
-      <div class="gauge-container">
-        <div class="gauge" id="pingGauge">
-          <div class="gauge-value" id="pingGaugeValue">0 ms</div>
-          <div class="gauge-bar" id="pingGaugeBar"></div>
-          <div class="gauge-label">0 ms</div>
-          <div class="gauge-label-right">100 ms</div>
-        </div>
-      </div>
-
-      <div class="tip-of-the-day" id="tipOfDay">
-        <p>Tip of the Day: Check your router's placement — avoid obstructions for better signal!</p>
-      </div>
-
-      <div class="log-container" id="logContainer">
-        <p>Test Log:</p>
-        <div id="logEntries"></div>
-      </div>
-
-      <div class="test-controls">
-        <button class="btn btn-secondary" id="exportBtn">Export Results</button>
-        <button class="btn btn-primary" id="shareBtn">Share Results</button>
-      </div>
-    </div>
-
-    <div class="test-history">
-      <div class="history-header">
-        <h2>Test History</h2>
-        <div class="history-controls">
-          <button class="btn btn-secondary" id="clearHistoryBtn">Clear History</button>
-        </div>
-      </div>
-
-      <div class="history-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Download</th>
-              <th>Upload</th>
-              <th>Ping</th>
-              <th>Health</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody">
-            <!-- History will be populated here -->
-          </tbody>
-        </table>
-      </div>
-
-      <div class="chart-container" id="chartContainer">
-        <!-- Chart will be rendered here -->
-      </div>
-    </div>
-
-    <!-- Settings Modal -->
-    <div class="settings-modal" id="settingsModal">
-      <div class="settings-content">
-        <h2>Settings</h2>
-        <div class="settings-form">
-          <label for="testDuration">Test Duration (seconds)</label>
-          <input type="number" id="testDuration" value="10" min="1" max="60" />
-
-          <label for="parallelStreams">Parallel Streams</label>
-          <input type="number" id="parallelStreams" value="3" min="1" max="10" />
-
-          <label for="testType">Test Type</label>
-          <select id="testType">
-            <option value="download">Download</option>
-            <option value="upload">Upload</option>
-            <option value="both">Both</option>
-          </select>
-
-          <button class="btn" id="saveSettingsBtn">Save Settings</button>
+      <div class="hero-actions">
+        <button class="btn-primary" id="startBtn" type="button">
+          <span id="startBtnText">Start Test</span>
+        </button>
+        <button class="btn-secondary hidden" id="cancelBtn" type="button">Cancel</button>
+        <p class="hero-hint" id="liveHint">Tests take about 20–30 seconds. Keep this tab in focus for best accuracy.</p>
+        <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="steps" id="steps">
+          <div class="step" data-step="ping"><span class="step-dot"></span> Ping</div>
+          <span class="step-line"></span>
+          <div class="step" data-step="download"><span class="step-dot"></span> Download</div>
+          <span class="step-line"></span>
+          <div class="step" data-step="upload"><span class="step-dot"></span> Upload</div>
+          <span class="step-line"></span>
+          <div class="step" data-step="done"><span class="step-dot"></span> Done</div>
         </div>
       </div>
     </div>
+  </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-      // Global variables
-      let testInProgress = false;
-      let testResults = [];
-      let currentTest = {};
-      let history = JSON.parse(localStorage.getItem('networkSpeedTestHistory')) || [];
-      let settings = JSON.parse(localStorage.getItem('networkSpeedTestSettings')) || {
-        testDuration: 10,
-        parallelStreams: 3,
-        testType: 'both'
-      };
+  <!-- Results -->
+  <section class="results-grid">
+    <article class="card">
+      <div class="card-head"><span class="card-icon dl">↓</span><span>Download</span><span class="card-badge" id="dlBadge">—</span></div>
+      <div class="card-value"><span id="dlValue">—</span><small>Mbps</small></div>
+      <div class="card-sub" id="dlSub">Your download speed</div>
+      <div class="meter"><div class="meter-fill fill-dl" id="dlMeter"></div></div>
+    </article>
 
-      // DOM Elements
-      const testBtn = document.getElementById('testBtn');
-      const resetBtn = document.getElementById('resetBtn');
-      const exportBtn = document.getElementById('exportBtn');
-      const shareBtn = document.getElementById('shareBtn');
-      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-      const settingsModal = document.getElementById('settingsModal');
-      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
-      const darkModeToggle = document.getElementById('darkModeToggle');
-      const logContainer = document.getElementById('logContainer');
-      const logEntries = document.getElementById('logEntries');
-      const historyTableBody = document.getElementById('historyTableBody');
-      const chartContainer = document.getElementById('chartContainer');
+    <article class="card">
+      <div class="card-head"><span class="card-icon ul">↑</span><span>Upload</span><span class="card-badge" id="ulBadge">—</span></div>
+      <div class="card-value"><span id="ulValue">—</span><small>Mbps</small></div>
+      <div class="card-sub" id="ulSub">Your upload speed</div>
+      <div class="meter"><div class="meter-fill fill-ul" id="ulMeter"></div></div>
+    </article>
 
-      // UI Elements
-      const downloadSpeedEl = document.getElementById('downloadSpeed');
-      const uploadSpeedEl = document.getElementById('uploadSpeed');
-      const pingEl = document.getElementById('ping');
-      const downloadVerdictEl = document.getElementById('downloadVerdict');
-      const uploadVerdictEl = document.getElementById('uploadVerdict');
-      const pingVerdictEl = document.getElementById('pingVerdict');
-      const healthScoreEl = document.getElementById('healthScore');
-      const healthScoreFillEl = document.getElementById('healthScoreFill');
-      const downloadGaugeBarEl = document.getElementById('downloadGaugeBar');
-      const uploadGaugeBarEl = document.getElementById('uploadGaugeBar');
-      const pingGaugeBarEl = document.getElementById('pingGaugeBar');
-      const downloadGaugeValueEl = document.getElementById('downloadGaugeValue');
-      const uploadGaugeValueEl = document.getElementById('uploadGaugeValue');
-      const pingGaugeValueEl = document.getElementById('pingGaugeValue');
-      const tipOfDayEl = document.getElementById('tipOfDay');
+    <article class="card">
+      <div class="card-head"><span class="card-icon ping">◐</span><span>Ping</span></div>
+      <div class="card-value"><span id="pingValue">—</span><small>ms</small></div>
+      <div class="card-sub" id="pingSub">Latency to edge server</div>
+      <div class="mini-stats">
+        <span>Jitter <b id="jitterValue">—</b></span>
+        <span>Server <b id="serverValue">Auto</b></span>
+      </div>
+    </article>
 
-      // Initialize UI
-      function initUI() {
-        // Set default values
-        updateSpeedDisplay(0, 0, 0);
+    <article class="card card-verdict">
+      <div class="card-head"><span>Verdict</span><span class="verdict-pill" id="verdictPill">Not tested</span></div>
+      <p class="verdict-text" id="verdictText">Run a test to see what your connection is good for — streaming, gaming, calls, and more.</p>
+      <div class="verdict-list" id="verdictList">
+        <div class="v-row"><span>4K streaming</span><b>—</b></div>
+        <div class="v-row"><span>Video calls</span><b>—</b></div>
+        <div class="v-row"><span>Online gaming</span><b>—</b></div>
+        <div class="v-row"><span>Large uploads</span><b>—</b></div>
+      </div>
+    </article>
+  </section>
 
-        // Load history
-        loadHistory();
+  <!-- Fix tip: shown after a test, based on the result -->
+  <section class="panel fix-panel hidden" id="fixPanel" aria-live="polite">
+    <h2 id="fixTitle">Speed up this connection</h2>
+    <p class="fix-text" id="fixText"></p>
+    <a class="btn-secondary fix-link hidden" id="fixLink" href="#" target="_blank" rel="sponsored noopener">See recommended gear</a>
+    <p class="fix-disclosure">Pulse is free. If you buy through a link on this page, we may earn a commission at no extra cost to you. Tips are based only on your test result.</p>
+  </section>
 
-        // Load settings
-        updateSettingsUI();
+  <!-- Details + History (light, local only) -->
+  <section class="bottom-grid">
+    <div class="panel details">
+      <h2>Connection details</h2>
+      <dl class="detail-list">
+        <div><dt>Test server</dt><dd id="dServer">Cloudflare — Auto (closest edge)</dd></div>
+        <div><dt>Your IP / ISP</dt><dd id="dIp">Detected after test starts</dd></div>
+        <div><dt>Test duration</dt><dd id="dDuration">—</dd></div>
+        <div><dt>Data used</dt><dd id="dData">—</dd></div>
+        <div><dt>Last tested</dt><dd id="dTime">—</dd></div>
+      </dl>
+      <div class="detail-actions">
+        <button class="btn-secondary" id="copyBtn" type="button" disabled>Copy results</button>
+        <button class="btn-secondary" id="shareBtn" type="button" disabled>Share</button>
+      </div>
+      <p class="copy-feedback" id="copyFeedback" aria-live="polite"></p>
+    </div>
 
-        // Add event listeners
-        testBtn.addEventListener('click', startTest);
-        resetBtn.addEventListener('click', resetTest);
-        exportBtn.addEventListener('click', exportResults);
-        shareBtn.addEventListener('click', shareResults);
-        clearHistoryBtn.addEventListener('click', clearHistory);
-        saveSettingsBtn.addEventListener('click', saveSettings);
-        darkModeToggle.addEventListener('click', toggleDarkMode);
+    <div class="panel history">
+      <div class="history-head">
+        <h2>Recent tests</h2>
+        <button class="btn-ghost small" id="clearHistoryBtn" type="button">Clear</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="empty">No tests yet. Your last 8 results will appear here and stay on this device.</p>
+      </div>
+    </div>
+  </section>
 
-        // Add event listeners for settings inputs
-        document.getElementById('testDuration').addEventListener('change', updateSettingsUI);
-        document.getElementById('parallelStreams').addEventListener('change', updateSettingsUI);
-        document.getElementById('testType').addEventListener('change', updateSettingsUI);
+  <p class="footnote">Pulse measures real throughput using parallel connections to Cloudflare's edge network (<code>speed.cloudflare.com</code>). Results depend on Wi-Fi, device, and network load. For comparison, 25 Mbps handles one 4K stream, 10 Mbps a smooth HD video call, and under 30 ms ping feels responsive for gaming. <a href="privacy.html">Privacy Policy</a></p>
+</main>
 
-        // Initialize Chart.js
-        initChart();
-      }
+<dialog id="aboutDialog">
+  <div class="dialog-inner">
+    <h2>How Pulse works</h2>
+    <ol>
+      <li><b>Ping</b> — sends tiny requests to the edge and times the round trip. Lower is better. Jitter is how much that time varies.</li>
+      <li><b>Download</b> — opens several parallel downloads and counts bytes arriving over time to calculate Mbps.</li>
+      <li><b>Upload</b> — posts generated data back to the edge and measures how fast it leaves your device.</li>
+    </ol>
+    <p>Nothing is uploaded or stored on a server. History lives only in your browser's local storage.</p>
+    <button class="btn-primary" id="closeDialogBtn" type="button">Got it</button>
+  </div>
+</dialog>
 
-      // Update speed display
-      function updateSpeedDisplay(download, upload, ping) {
-        downloadSpeedEl.textContent = `${download.toFixed(2)} Mbps`;
-        uploadSpeedEl.textContent = `${upload.toFixed(2)} Mbps`;
-        pingEl.textContent = `${ping.toFixed(2)} ms`;
 
-        // Update verdicts
-        const downloadVerdict = getVerdict(download);
-        const uploadVerdict = getVerdict(upload);
-        const pingVerdict = getVerdict(ping);
+<dialog id="settingsDialog">
+  <div class="dialog-inner">
+    <h2>Settings</h2>
+    <div class="settings-form">
+      <div class="setting-group">
+        <label>Download Test Duration (s):</label>
+        <input type="number" id="dlDurationInput" min="5" max="30" value="10">
+      </div>
+      <div class="setting-group">
+        <label>Download Parallel Streams:</label>
+        <input type="number" id="dlParallelInput" min="1" max="10" value="4">
+      </div>
+      <div class="setting-group">
+        <label>Upload Test Duration (s):</label>
+        <input type="number" id="ulDurationInput" min="5" max="30" value="10">
+      </div>
+      <div class="setting-group">
+        <label>Upload Parallel Streams:</label>
+        <input type="number" id="ulParallelInput" min="1" max="10" value="3">
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button class="btn-secondary" id="cancelSettingsBtn" type="button">Cancel</button>
+      <button class="btn-primary" id="saveSettingsBtn" type="button">Save</button>
+    </div>
+  </div>
+</dialog>
 
-        downloadVerdictEl.textContent = downloadVerdict;
-        uploadVerdictEl.textContent =
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
