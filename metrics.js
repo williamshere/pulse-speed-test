@@ -10,6 +10,6 @@ export function pingStatistics(samples) {
   const jitter = samples.slice(1).map((value, index) => Math.abs(value - samples[index]));
   return {
     ping: median(samples),
-    jitter: jitter.length > 0 ? median(jitter) : 0,
+    jitter: jitter.length > 0 ? median(jitter) : null,
   };
 }
