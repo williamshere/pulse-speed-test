@@ -1,4 +1,5 @@
 import { pingStatistics } from "./metrics.js";
+import { normalizeHistory, measurementText, doctorReport } from "./network-doctor.js";
 
 const $ = document.querySelector.bind(document);
 const els = {
@@ -12,6 +13,8 @@ const els = {
   verdictPill: $("#verdictPill"), verdictText: $("#verdictText"), verdictList: $("#verdictList"),
   copyBtn: $("#copyBtn"), shareBtn: $("#shareBtn"), copyFeedback: $("#copyFeedback"),
   historyList: $("#historyList"), clearHistoryBtn: $("#clearHistoryBtn"),
+  doctorSummary: $("#doctorSummary"), copyReportBtn: $("#copyReportBtn"), shareReportBtn: $("#shareReportBtn"),
+  reportFeedback: $("#reportFeedback"), storageFeedback: $("#storageFeedback"),
   aboutBtn: $("#aboutBtn"), aboutDialog: $("#aboutDialog"), closeDialogBtn: $("#closeDialogBtn"),
   settingsBtn: $("#settingsBtn"), settingsDialog: $("#settingsDialog"), saveSettingsBtn: $("#saveSettingsBtn"), cancelSettingsBtn: $("#cancelSettingsBtn"),
   dlDurationInput: $("#dlDurationInput"), dlParallelInput: $("#dlParallelInput"), ulDurationInput: $("#ulDurationInput"), ulParallelInput: $("#ulParallelInput"),
@@ -84,16 +87,12 @@ async function measureDownload(signal, onProgress){
   const worker = async ()=>{
     let targetSize = 100_000; // start small
     while(performance.now()-start < DURATION_MS && !signal.aborted){
-      try{
-        const r = await fetch(`${DL_URL}?bytes=${targetSize}`, {signal, cache:'no-store'});
-        if(!r.ok) throw new Error(`Download request failed: HTTP ${r.status}`);
-        const b = parseInt(r.headers.get("content-length")||"0",10) || targetSize;
-        await r.arrayBuffer(); // consume
-        bytes += b;
-        targetSize = Math.min(targetSize*4, 25_000_000); // ramp up
-      }catch{
-        break;
-      }
+      const r = await fetch(`${DL_URL}?bytes=${targetSize}`, {signal, cache:'no-store'});
+      if(!r.ok) throw new Error(`Download request failed: HTTP ${r.status}`);
+      const b = parseInt(r.headers.get("content-length")||"0",10) || targetSize;
+      await r.arrayBuffer(); // consume
+      bytes += b;
+      targetSize = Math.min(targetSize*4, 25_000_000); // ramp up
     }
   };
 
@@ -140,15 +139,11 @@ async function measureUpload(signal, onProgress){
   const worker = async ()=>{
     let targetSize = 50_000;
     while(performance.now()-start < DURATION_MS && !signal.aborted){
-      try{
-        const payload = getPayload(targetSize);
-        const response = await fetch(UL_URL, {method:'POST', signal, body:payload, headers:{'Content-Type':'application/octet-stream'}});
-        if(!response.ok) throw new Error(`Upload request failed: HTTP ${response.status}`);
-        bytes += payload.length;
-        targetSize = Math.min(targetSize*2, 2_000_000);
-      }catch{
-        break;
-      }
+      const payload = getPayload(targetSize);
+      const response = await fetch(UL_URL, {method:'POST', signal, body:payload, headers:{'Content-Type':'application/octet-stream'}});
+      if(!response.ok) throw new Error(`Upload request failed: HTTP ${response.status}`);
+      bytes += payload.length;
+      targetSize = Math.min(targetSize*2, 2_000_000);
     }
   };
 
@@ -180,30 +175,58 @@ async function measureUpload(signal, onProgress){
 // --- History (localStorage) ---
 const HISTORY_KEY = "pulse-speed-history-v1";
 function loadHistory(){
-  try{ return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }catch{ return []; }
+  try{
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("Invalid history");
+    const entries = normalizeHistory(parsed);
+    if (parsed.some(entry => normalizeHistory([entry]).length === 0)) throw new Error("Invalid history entries");
+    return entries;
+  }catch{
+    els.storageFeedback.textContent = "Saved history could not be read. New tests are kept in this tab only; existing storage will not be overwritten.";
+    historyWritable = false;
+    return [];
+  }
 }
+let historyWritable = true;
+let history = loadHistory();
 function saveHistory(entry){
-  const list = loadHistory();
-  list.unshift(entry);
-  const trimmed = list.slice(0,8);
-  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed)); }catch{}
-  renderHistory(trimmed);
+  history = normalizeHistory([entry, ...history]);
+  if (historyWritable) {
+    try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }
+    catch{
+      els.storageFeedback.textContent = "History could not be saved. New tests are kept in this tab only.";
+      historyWritable = false;
+    }
+  }
+  renderHistory();
 }
-function renderHistory(list = loadHistory()){
-  if(!list.length){
-    els.historyList.innerHTML = `<p class="empty">No tests yet. Your last 8 results will appear here and stay on this device.</p>`;
+function renderHistory(){
+  const failures = history.filter(entry => entry.status === "failed").length;
+  els.doctorSummary.textContent = history.length
+    ? `${history.length} recorded test${history.length === 1 ? "" : "s"}: ${history.length - failures} completed, ${failures} failed.`
+    : "No saved tests yet.";
+  els.copyReportBtn.disabled = els.shareReportBtn.disabled = !history.length;
+  if(!history.length){
+    els.historyList.innerHTML = `<p class="empty">No tests yet. Up to 50 manual tests will be saved in this browser.</p>`;
     return;
   }
-  els.historyList.innerHTML = list.map(h=>{
-    const d = new Date(h.time);
-    const when = d.toLocaleString(undefined,{month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
-    const score = h.dl>=50 ? "Fast" : h.dl>=25 ? "Good" : h.dl>=10 ? "Fair" : "Slow";
-    return `<div class="history-item">
-      <div class="h-when">${when}</div>
-      <div class="h-vals"><span>↓ ${fmt(h.dl, h.dl>=100?0:1)} Mbps</span> &nbsp; <span>↑ ${fmt(h.ul, h.ul>=100?0:1)} Mbps</span> &nbsp; <span>${fmt(h.ping,0)} ms</span></div>
-      <div class="h-score">${score}</div>
-    </div>`;
-  }).join("");
+  els.historyList.replaceChildren(...history.map(entry => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    const when = document.createElement("div");
+    when.className = "h-when";
+    when.textContent = new Date(entry.time).toLocaleString();
+    const values = document.createElement("div");
+    values.className = "h-vals";
+    values.textContent = measurementText(entry);
+    const status = document.createElement("div");
+    status.className = "h-score";
+    status.textContent = entry.status === "failed" ? `Failed: ${entry.stage}` : "Completed";
+    row.append(when, values, status);
+    return row;
+  }));
 }
 renderHistory();
 
@@ -237,6 +260,8 @@ async function runTest(){
   testStart = performance.now();
   abortController = new AbortController();
   const signal = abortController.signal;
+  let stage = "ping";
+  const partial = {};
 
   resetUI();
   els.startBtn.disabled = true;
@@ -263,11 +288,14 @@ async function runTest(){
     setStep("ping","active"); setProgress(5);
     const pingRes = await measurePing(signal);
     if(signal.aborted) throw new DOMException("Aborted","AbortError");
-    els.pingValue.textContent = fmt(pingRes.ping,0); els.jitterValue.textContent = `${fmt(pingRes.jitter,1)} ms`;
+    partial.ping = pingRes.ping;
+    if (pingRes.jitter !== null) partial.jitter = pingRes.jitter;
+    els.pingValue.textContent = fmt(pingRes.ping,0); els.jitterValue.textContent = pingRes.jitter === null ? "Unavailable" : `${fmt(pingRes.jitter,1)} ms`;
     els.pingSub.textContent = pingRes.ping<=30 ? "Very responsive" : pingRes.ping<=60 ? "Responsive" : "Noticeable delay";
     setStep("ping","done"); setProgress(18);
 
     // Download
+    stage = "download";
     setStep("download","active"); $("#liveHint").textContent="Measuring download — opening parallel streams…";
     const dlRes = await measureDownload(signal, (mbps, bytes, sec)=>{
       setGauge(mbps, "Downloading…");
@@ -275,6 +303,7 @@ async function runTest(){
       setProgress(18 + Math.min(sec / TEST_CONFIG.dlDuration, 1) * 40); // up to ~58%
     });
     if(signal.aborted) throw new DOMException("Aborted","AbortError");
+    partial.dl = dlRes.mbps;
     els.dlValue.textContent = fmt(dlRes.mbps, dlRes.mbps>=100?0:1);
     els.dlMeter.style.width = `${speedToFraction(dlRes.mbps)*100}%`;
     const isDlGood = dlRes.mbps>=25;
@@ -285,6 +314,7 @@ async function runTest(){
     await new Promise(r=>setTimeout(r, 400)); // pause
 
     // Upload
+    stage = "upload";
     setStep("upload","active"); $("#liveHint").textContent="Measuring upload — sending data to the edge…";
     const ulRes = await measureUpload(signal, (mbps, bytes, sec)=>{
       setGauge(mbps, "Uploading…");
@@ -323,7 +353,7 @@ async function runTest(){
 
     showFixTip(dlRes.mbps, ulRes.mbps, pingRes.ping);
 
-    lastResult = { dl: dlRes.mbps, ul: ulRes.mbps, ping: pingRes.ping, jitter: pingRes.jitter, time: Date.now() };
+    lastResult = { dl: dlRes.mbps, ul: ulRes.mbps, ping: pingRes.ping, jitter: pingRes.jitter, time: Date.now(), status: "complete" };
     saveHistory(lastResult);
     els.copyBtn.disabled = false; els.shareBtn.disabled = false;
 
@@ -333,8 +363,10 @@ async function runTest(){
       $("#liveHint").textContent="Test cancelled. Press Start Test to try again.";
       setGauge(0,"Cancelled");
     }else{
+      abortController.abort();
+      saveHistory({ time: Date.now(), status: "failed", stage, ...partial });
       $("#phaseLabel").textContent = "Error"; $("#phaseLabel").classList.remove("testing");
-      $("#liveHint").textContent = "Something went wrong. Check your connection.";
+      $("#liveHint").textContent = `The ${stage} test failed. This does not establish where the problem is.`;
       setGauge(0,"Test failed");
     }
     setProgress(0);
@@ -355,7 +387,7 @@ els.cancelBtn.addEventListener("click", ()=>{ if(abortController) abortControlle
 function resultText(){
   if(!lastResult) return "";
   const { dl, ul, ping, jitter } = lastResult;
-  return `Pulse Speed Test: ${fmt(dl, dl>=100?0:1)} Mbps down / ${fmt(ul, ul>=100?0:1)} Mbps up / ${fmt(ping,0)} ms ping (jitter ${fmt(jitter,1)} ms)`;
+  return `Pulse Speed Test: ${fmt(dl, dl>=100?0:1)} Mbps down / ${fmt(ul, ul>=100?0:1)} Mbps up / ${fmt(ping,0)} ms ping (jitter ${jitter === null ? "unavailable" : `${fmt(jitter,1)} ms`})`;
 }
 if(els.copyBtn) els.copyBtn.addEventListener("click", async ()=>{
   if(!lastResult) return;
@@ -387,7 +419,39 @@ if(els.shareBtn) els.shareBtn.addEventListener("click", async ()=>{
     els.copyFeedback.textContent = text;
   }
 });
-els.clearHistoryBtn.addEventListener("click", ()=>{ localStorage.removeItem(HISTORY_KEY); renderHistory([]); });
+async function copyReport(){
+  try{
+    if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(doctorReport(history));
+    els.reportFeedback.textContent = "Report copied to clipboard.";
+  }catch{
+    els.reportFeedback.textContent = "Copy failed. Select and copy the report below.";
+    const report = document.createElement("textarea");
+    report.value = doctorReport(history);
+    report.readOnly = true;
+    report.className = "report-fallback";
+    els.reportFeedback.append(document.createElement("br"), report);
+    report.select();
+  }
+}
+els.copyReportBtn.addEventListener("click", copyReport);
+els.shareReportBtn.addEventListener("click", async ()=>{
+  if (!navigator.share) return copyReport();
+  try{ await navigator.share({ title: "Pulse Network Doctor report", text: doctorReport(history) }); }
+  catch(error){ if(error.name !== "AbortError") els.reportFeedback.textContent = "Sharing failed. Use Copy report instead."; }
+});
+els.clearHistoryBtn.addEventListener("click", ()=>{
+  try{
+    localStorage.removeItem(HISTORY_KEY);
+    history = [];
+    historyWritable = true;
+    els.storageFeedback.textContent = "";
+    els.reportFeedback.textContent = "";
+    renderHistory();
+  }catch{
+    els.storageFeedback.textContent = "Could not clear saved history. Check your browser storage settings.";
+  }
+});
 els.aboutBtn.addEventListener("click", ()=> els.aboutDialog.showModal());
 els.closeDialogBtn.addEventListener("click", ()=> els.aboutDialog.close());
 els.aboutDialog.addEventListener("click", (e)=>{ if(e.target===els.aboutDialog) els.aboutDialog.close(); });

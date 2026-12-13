@@ -13,7 +13,9 @@ global edge network.
 - **Upload** — real upload throughput
 - **Verdict** — plain-English guidance for 4K streaming, video calls,
   gaming, and large uploads
-- **Recent tests** — last 8 results saved only in your browser (local storage)
+- **Network Doctor** — a timeline of up to 50 manually started tests, including
+  failed tests and any completed measurements, saved in browser local storage
+- **Provider report** — copy or share the timeline and its measurement limits
 - Copy / share results
 
 ## Run locally
@@ -41,3 +43,12 @@ Netlify / Vercel / Cloudflare Pages for automatic deploys.
 - Upload: posts generated payloads to `__up` over ~10 seconds
 
 Results depend on Wi-Fi, device, and network load.
+
+Network Doctor does not run in the background. Gaps between manual tests are
+not monitored, and a failed request is not proof of an outage or its duration.
+The app does not measure packet loss or distinguish local, ISP, and remote
+problems. Compare tests at different times and, where possible, on another
+device or wired connection; these comparisons do not prove the cause.
+History remains in this browser unless you choose to share it. Clearing browser
+storage also removes it. If storage is unavailable, the page warns you and keeps
+new results only until the tab is closed.
