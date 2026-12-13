@@ -156,6 +156,12 @@ button{font:inherit;cursor:pointer}
 .footnote a{color:var(--teal-dark);font-weight:650}
 
 /* Bottom */
+.doctor{margin-top:14px;padding:18px}
+.doctor h2{margin:0 0 8px;font-size:17px}
+.doctor p{margin:6px 0;font-size:13.5px}
+.doctor .doctor-note{font-size:12.5px;color:var(--muted)}
+.doctor .copy-feedback{margin:6px 0 0}
+.report-fallback{display:block;width:100%;min-height:180px;margin-top:8px;font:inherit;color:var(--ink)}
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 @media(max-width:820px){ .bottom-grid{grid-template-columns:1fr} }
 .details,.history{padding:18px}

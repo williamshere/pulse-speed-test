@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/monetization.test.mjs"
+    "test": "node tests/monetization.test.mjs && node --test tests/network-doctor.test.mjs tests/network-doctor-ui.test.mjs"
   }
 }

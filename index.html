@@ -121,6 +121,20 @@
     <p class="fix-disclosure">Pulse is free. If you buy through a link on this page, we may earn a commission at no extra cost to you. Tips are based only on your test result.</p>
   </section>
 
+  <section class="panel doctor" aria-labelledby="doctorTitle">
+    <h2 id="doctorTitle">Network Doctor</h2>
+    <p>Run tests at different times, especially when trouble happens. Compare the timeline and share a report with your provider.</p>
+    <p>For more context, compare another device or a wired connection with Wi-Fi when possible. Differences can help narrow the investigation, but do not prove the cause.</p>
+    <p id="doctorSummary" aria-live="polite">No saved tests yet.</p>
+    <p class="doctor-note">Tests run only when you start them; gaps are not monitored. A failed test is not proof of an outage. Packet loss is not measured, and these results cannot identify whether a problem is local, ISP-related, or elsewhere.</p>
+    <div class="detail-actions">
+      <button class="btn-secondary" id="copyReportBtn" type="button" disabled>Copy report</button>
+      <button class="btn-secondary" id="shareReportBtn" type="button" disabled>Share report</button>
+    </div>
+    <p class="copy-feedback" id="reportFeedback" aria-live="polite"></p>
+    <p class="doctor-note" id="storageFeedback" role="status"></p>
+  </section>
+
   <!-- Details + History (light, local only) -->
   <section class="bottom-grid">
     <div class="panel details">
@@ -141,11 +155,11 @@
 
     <div class="panel history">
       <div class="history-head">
-        <h2>Recent tests</h2>
+        <h2>Test timeline</h2>
         <button class="btn-ghost small" id="clearHistoryBtn" type="button">Clear</button>
       </div>
       <div id="historyList" class="history-list">
-        <p class="empty">No tests yet. Your last 8 results will appear here and stay on this device.</p>
+        <p class="empty">No tests yet. Up to 50 manual tests will be saved in this browser.</p>
       </div>
     </div>
   </section>
@@ -161,7 +175,7 @@
       <li><b>Download</b> — opens several parallel downloads and counts bytes arriving over time to calculate Mbps.</li>
       <li><b>Upload</b> — posts generated data back to the edge and measures how fast it leaves your device.</li>
     </ol>
-    <p>Nothing is uploaded or stored on a server. History lives only in your browser's local storage.</p>
+    <p>Test data is exchanged with Cloudflare. History lives only in your browser's local storage unless you choose to share a report.</p>
     <button class="btn-primary" id="closeDialogBtn" type="button">Got it</button>
   </div>
 </dialog>
