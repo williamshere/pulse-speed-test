@@ -37,3 +37,9 @@ test("unavailable jitter is not reported as zero", () => {
   assert.match(measurementText({ ping: 12, jitter: 0 }), /Jitter 0.0 ms/);
   assert.equal(measurementText({}), "No measurements completed");
 });
+
+test("even ping and jitter samples average the two middle values", () => {
+  assert.equal(pingStatistics([10, 10, 10, 10, 49, 51, 51, 51, 51, 51]).ping, 50);
+  assert.deepEqual(pingStatistics([10, 20, 40]), { ping: 20, jitter: 15 });
+  assert.deepEqual(pingStatistics([30, 10, 20]), { ping: 20, jitter: 15 });
+});

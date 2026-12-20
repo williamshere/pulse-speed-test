@@ -89,9 +89,8 @@ async function measureDownload(signal, onProgress){
     while(performance.now()-start < DURATION_MS && !signal.aborted){
       const r = await fetch(`${DL_URL}?bytes=${targetSize}`, {signal, cache:'no-store'});
       if(!r.ok) throw new Error(`Download request failed: HTTP ${r.status}`);
-      const b = parseInt(r.headers.get("content-length")||"0",10) || targetSize;
-      await r.arrayBuffer(); // consume
-      bytes += b;
+      const body = await r.arrayBuffer();
+      bytes += body.byteLength;
       targetSize = Math.min(targetSize*4, 25_000_000); // ramp up
     }
   };
@@ -240,6 +239,10 @@ function resetUI(){
   els.ulBadge.textContent="—"; els.ulBadge.className="card-badge";
   els.dlSub.textContent="Your download speed"; els.ulSub.textContent="Your upload speed";
   els.pingSub.textContent="Latency to edge server";
+  els.serverValue.textContent="Auto";
+  $("#dServer").textContent="Cloudflare — Auto (closest edge)";
+  $("#dIp").textContent="Detected after test starts";
+  $("#dDuration").textContent="—"; $("#dData").textContent="—"; $("#dTime").textContent="—";
   els.verdictPill.textContent="Not tested"; els.verdictText.textContent="Run a test to see what your connection is good for — streaming, gaming, calls, and more.";
   els.verdictList.innerHTML = `
     <div class="v-row"><span>4K streaming</span><b>—</b></div>

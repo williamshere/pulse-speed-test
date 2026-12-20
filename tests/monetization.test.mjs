@@ -32,7 +32,7 @@ assert.doesNotMatch(html, /amazon\.com|amzn\.to/i, "no placeholder affiliate lin
 // Panel is styled consistently with the rest of the site
 assert.match(css, /\.fix-panel/, "style.css must style the fix panel");
 
-assert.deepEqual(pingStatistics([10, 100, 20, 30]), { ping: 30, jitter: 80 });
+assert.deepEqual(pingStatistics([10, 100, 20, 30]), { ping: 25, jitter: 80 });
 assert.throws(() => pingStatistics([]), /no requests succeeded/);
 
 console.log("monetization.test.mjs: all checks passed");
