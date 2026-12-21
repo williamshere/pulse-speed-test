@@ -470,7 +470,12 @@ function showFixTip(dl, ul, ping) {
   const tip = tipFor(dl, ul, ping);
   if (!tip) { els.fixPanel.classList.add("hidden"); return; }
   els.fixTitle.textContent = tip.title; els.fixText.textContent = tip.text;
-  els.fixLink.href = tip.url; els.fixLink.classList.remove("hidden");
+  if (AFFILIATE.baseUrl && !AFFILIATE.baseUrl.includes("example.com")) {
+    els.fixLink.href = tip.url;
+    els.fixLink.classList.remove("hidden");
+  } else {
+    els.fixLink.classList.add("hidden");
+  }
   els.fixPanel.classList.remove("hidden");
 }
 
