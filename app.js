@@ -470,7 +470,15 @@ function showFixTip(dl, ul, ping) {
   const tip = tipFor(dl, ul, ping);
   if (!tip) { els.fixPanel.classList.add("hidden"); return; }
   els.fixTitle.textContent = tip.title; els.fixText.textContent = tip.text;
-  if (AFFILIATE.baseUrl && !AFFILIATE.baseUrl.includes("example.com")) {
+  const allowedHosts = ["example.com", "www.example.com"];
+  let isAllowedAffiliateHost = false;
+  try {
+    const parsedBaseUrl = new URL(AFFILIATE.baseUrl);
+    isAllowedAffiliateHost = allowedHosts.includes(parsedBaseUrl.hostname);
+  } catch {
+    isAllowedAffiliateHost = false;
+  }
+  if (AFFILIATE.baseUrl && isAllowedAffiliateHost) {
     els.fixLink.href = tip.url;
     els.fixLink.classList.remove("hidden");
   } else {
