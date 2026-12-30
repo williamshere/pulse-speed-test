@@ -1,3 +1,4 @@
-Copyright (c) 2026 Erik Antonio Williams
+Copyright (c) 2026 Erik Williams. All Rights Reserved.
 
-All rights reserved.
+This software and associated documentation files are the proprietary property
+of Erik Williams. See the [LICENSE](LICENSE) file for the full license text.
